@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091321">
+<title>PEAK — Ski Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#07111e;--panel:#101e2e;--panel2:#14283a;--cyan:#45d7ef;--muted:#91a5b8;--line:#22384b;--green:#57e0a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183b53 0%,var(--bg) 52%);color:#f4f8fc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 17px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-size:12px;letter-spacing:4px;color:var(--cyan);font-weight:900}.heading{font-size:29px;font-weight:800;letter-spacing:-.8px;margin-top:3px}.mountain{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#173248;color:var(--cyan);font-size:24px}
+.hero{background:linear-gradient(135deg,#12354a,#102033 75%);border:1px solid #24445a;border-radius:25px;padding:20px;margin-bottom:13px;box-shadow:0 15px 40px #0003}
+.status{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:1.6px}.dot{width:8px;height:8px;border-radius:50%;background:#738496}.dot.live{background:var(--green);box-shadow:0 0 12px var(--green)}
+.big{display:flex;align-items:baseline;gap:8px;margin:17px 0 0}.big strong{font-size:57px;letter-spacing:-2px;font-variant-numeric:tabular-nums}.big span{font-size:14px;color:#a8bdce;font-weight:800}.sub{font-size:10px;color:#9eb4c6;letter-spacing:2px;font-weight:800;margin:0 0 18px}
+button{border:0;font:inherit;cursor:pointer}.start{width:100%;border-radius:14px;padding:16px;background:var(--cyan);color:#06131d;font-weight:950;letter-spacing:1px;font-size:14px}.start.stop{background:#ff9e67}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:13px}.metric{background:linear-gradient(145deg,#142438,#0f1b2a);border:1px solid var(--line);border-radius:18px;padding:15px;min-height:104px}.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:1.2px}.metric-top b{font-size:17px;color:var(--cyan)}.val{font-size:27px;font-weight:850;margin-top:13px;font-variant-numeric:tabular-nums}.unit{font-size:11px;color:var(--muted);font-weight:650;margin-left:4px}
+.panel{background:#0e1b2a;border:1px solid var(--line);border-radius:19px;padding:15px;margin-bottom:13px}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panelhead strong{font-size:11px;letter-spacing:1.5px}.hint{font-size:10px;color:var(--muted)}
+.map{height:180px;border-radius:13px;background:radial-gradient(ellipse at 50% 40%,#1b3548,#0b1725);overflow:hidden;position:relative}.map svg{width:100%;height:100%}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#91a5b8;font-size:12px}
+.tabs{display:flex;background:#0d1927;border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0}.tab{flex:1;padding:11px;color:var(--muted);background:transparent;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:1px}.tab.active{background:#1a3448;color:var(--cyan)}
+.session{background:#101f30;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px}.session-title{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:12px}.session-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.session-stats b{font-size:12px;display:block}.session-stats small{font-size:8px;color:var(--muted);letter-spacing:.7px}
+.notice{color:var(--muted);font-size:11px;line-height:1.5;margin:12px 3px}.hidden{display:none!important}.empty-history{text-align:center;padding:45px 10px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:#6f8498;font-size:9px;line-height:1.5;margin-top:17px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{min-height:112px}.val{font-size:23px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div><div class="brand">PEAK</div><div class="heading" id="pageTitle">Ski tracker</div></div><div class="mountain">⌁</div></header>
+<section id="trackView">
+<div class="hero">
+ <div class="status"><i class="dot" id="dot"></i><span id="status">READY TO RIDE</span></div>
+ <div class="big"><strong id="distance">0.00</strong><span>KM</span></div>
+ <div class="sub">TOTAL DISTANCE</div>
+ <button class="start" id="startBtn">▶ &nbsp; START SKIING</button>
+</div>
+<div class="grid">
+ <div class="metric"><div class="metric-top">TOP SPEED <b>◉</b></div><div class="val" id="speed">0.0<span class="unit">km/h</span></div></div>
+ <div class="metric"><div class="metric-top">DURATION <b>◷</b></div><div class="val" id="duration">00:00:00</div></div>
+ <div class="metric"><div class="metric-top">VERTICAL <b>↧</b></div><div class="val" id="vertical">0<span class="unit">m</span></div></div>
+ <div class="metric"><div class="metric-top">RUNS <b>⌁</b></div><div class="val" id="runs">0</div></div>
+</div>
+<section class="panel"><div class="panelhead"><strong>GPS ROUTE</strong><span class="hint" id="gpsHint">Waiting for GPS</span></div>
+<div class="map"><svg viewBox="0 0 600 250" preserveAspectRatio="none"><path id="route" d="" fill="none" stroke="#45d7ef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="empty" id="mapEmpty">⌖<br>YOUR ROUTE WILL APPEAR HERE</div></div></section>
+<p class="notice" id="message">Allow location access when prompted. For best results, keep PEAK open while recording.</p>
+</section>
+<section id="historyView" class="hidden"><div id="historyList"></div></section>
+<nav class="tabs"><button class="tab active" id="trackTab">◉ &nbsp; TRACK</button><button class="tab" id="historyTab">◷ &nbsp; HISTORY</button></nav>
+<footer>PEAK SKI TRACKER · GPS estimates can be inaccurate in mountains.<br>Keep your phone secure and follow resort safety rules.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let watchId=null, timer=null, startedAt=null, elapsed=0, last=null, lastAlt=null;
+let metres=0, topSpeed=0, descent=0, runCount=0, points=[], movingAt=null, stoppedAt=null, inRun=false;
+let sessions=JSON.parse(localStorage.getItem('peakSessions')||'[]');
+function fmt(t){t=Math.max(0,Math.floor(t));return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function render(){
+ $('distance').textContent=(metres/1000).toFixed(2);
+ $('speed').innerHTML=topSpeed.toFixed(1)+'<span class="unit">km/h</span>';
+ $('duration').textContent=fmt(elapsed);
+ $('vertical').innerHTML=Math.round(descent)+'<span class="unit">m</span>';
+ $('runs').textContent=runCount;
+}
+function start(){
+ if(!('geolocation' in navigator)){ $('message').textContent='This browser does not support GPS location.';return; }
+ if(!window.isSecureContext){$('message').textContent='GPS needs a secure connection (HTTPS). Open this app from an HTTPS website.';return;}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  reset(); startedAt=Date.now(); $('status').textContent='LIVE TRACKING';$('dot').classList.add('live');
+  $('startBtn').textContent='■  FINISH SESSION';$('startBtn').classList.add('stop');
+  $('message').textContent='Recording GPS. Keep this page open for reliable tracking.';
+  watchId=navigator.geolocation.watchPosition(onPosition,err=>{$('message').textContent='GPS issue: '+err.message;},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+  timer=setInterval(()=>{elapsed=(Date.now()-startedAt)/1000;render()},500);
+ },err=>{$('message').textContent='Could not get GPS: '+err.message+'. Check Safari location permission.';},{enableHighAccuracy:true,timeout:15000});
+}
+function reset(){metres=0;topSpeed=0;descent=0;runCount=0;elapsed=0;last=null;lastAlt=null;points=[];movingAt=null;stoppedAt=null;inRun=false;render();drawRoute()}
+function onPosition(p){
+ const c=p.coords, now=p.timestamp;
+ if(c.accuracy>45){$('gpsHint').textContent='Weak GPS · '+Math.round(c.accuracy)+'m accuracy';return}
+ $('gpsHint').textContent='GPS accuracy ±'+Math.round(c.accuracy)+'m';
+ const speed=Math.max(0,c.speed||0);
+ if(c.speed!==null&&c.speed>=0)topSpeed=Math.max(topSpeed,speed*3.6);
+ if(last){const d=hav(last.lat,last.lon,c.latitude,c.longitude),dt=(now-last.time)/1000;if(dt>0&&dt<20&&d<250)metres+=d;}
+ if(Number.isFinite(c.altitude)){
+  if(lastAlt!==null){let drop=lastAlt-c.altitude;if(drop>3&&drop<100)descent+=drop;}
+  lastAlt=c.altitude;
+ }
+ if(speed>2){stoppedAt=null;if(movingAt===null)movingAt=now;if(!inRun&&now-movingAt>=8000)inRun=true;}
+ else if(speed<1){movingAt=null;if(inRun){if(stoppedAt===null)stoppedAt=now;if(now-stoppedAt>=25000){runCount++;inRun=false;stoppedAt=null;}}}
+ else stoppedAt=null;
+ points.push([c.latitude,c.longitude]);if(points.length>1200)points.shift();
+ last={lat:c.latitude,lon:c.longitude,time:now};drawRoute();render();
+}
+function hav(a,b,c,d){const R=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);let x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function drawRoute(){
+ const path=$('route'), empty=$('mapEmpty');if(points.length<2){path.setAttribute('d','');empty.classList.remove('hidden');return}
+ empty.classList.add('hidden');let lats=points.map(p=>p[0]),lons=points.map(p=>p[1]),minA=Math.min(...lats),maxA=Math.max(...lats),minO=Math.min(...lons),maxO=Math.max(...lons);
+ let da=maxA-minA||.00001,do_=maxO-minO||.00001;
+ let d=points.map((p,i)=>(i?'L':'M')+(30+(p[1]-minO)/do_*540)+','+(220-(p[0]-minA)/da*190)).join(' ');
+ path.setAttribute('d',d);
+}
+function stop(){
+ if(watchId!==null)navigator.geolocation.clearWatch(watchId);clearInterval(timer);watchId=null;timer=null;
+ if(inRun)runCount++;elapsed=startedAt?(Date.now()-startedAt)/1000:elapsed;
+ const s={date:new Date().toISOString(),distance:metres,speed:topSpeed,duration:elapsed,vertical:descent,runs:runCount};
+ if(metres>0||elapsed>5){sessions.unshift(s);localStorage.setItem('peakSessions',JSON.stringify(sessions));}
+ startedAt=null;$('status').textContent='SESSION SAVED';$('dot').classList.remove('live');$('startBtn').textContent='▶  START SKIING';$('startBtn').classList.remove('stop');$('message').textContent='Session saved on this iPhone.';render();
+}
+$('startBtn').onclick=()=>watchId===null?start():stop();
+$('trackTab').onclick=()=>show('track');$('historyTab').onclick=()=>show('history');
+function show(which){const h=which==='history';$('trackView').classList.toggle('hidden',h);$('historyView').classList.toggle('hidden',!h);$('trackTab').classList.toggle('active',!h);$('historyTab').classList.toggle('active',h);$('pageTitle').textContent=h?'Your sessions':'Ski tracker';if(h)renderHistory()}
+function renderHistory(){
+ const root=$('historyList');if(!sessions.length){root.innerHTML='<div class="empty-history">No ski sessions yet.<br>Finish your first session and it will appear here.</div>';return}
+ root.innerHTML=sessions.map((s,i)=>`<article class="session"><div class="session-title"><span>${new Date(s.date).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</span><span style="color:#45d7ef">${s.runs} RUNS</span></div><div class="session-stats"><div><b>${(s.distance/1000).toFixed(2)} km</b><small>DISTANCE</small></div><div><b>${(s.speed*3.6).toFixed(1)} km/h</b><small>TOP SPEED</small></div><div><b>${fmt(s.duration)}</b><small>TIME</small></div><div><b>${Math.round(s.vertical)} m</b><small>VERTICAL</small></div></div><button onclick="deleteSession(${i})" style="margin-top:12px;background:none;color:#91a5b8;font-size:10px;padding:4px 0">DELETE SESSION</button></article>`).join('');
+}
+function deleteSession(i){sessions.splice(i,1);localStorage.setItem('peakSessions',JSON.stringify(sessions));renderHistory()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&startedAt){elapsed=(Date.now()-startedAt)/1000;render()}});
+render();
+</script></body></html>
