@@ -65,9 +65,13 @@ function start(){
  if(!window.isSecureContext){$('message').textContent='GPS needs a secure connection (HTTPS). Open this app from an HTTPS website.';return;}
  navigator.geolocation.getCurrentPosition(pos=>{
   reset(); startedAt=Date.now(); $('status').textContent='LIVE TRACKING';$('dot').classList.add('live');
+  $('gpsHint').textContent='Acquiring GPS…';
   $('startBtn').textContent='■  FINISH SESSION';$('startBtn').classList.add('stop');
-  $('message').textContent='Recording GPS. Keep this page open for reliable tracking.';
-  watchId=navigator.geolocation.watchPosition(onPosition,err=>{$('message').textContent='GPS issue: '+err.message;},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+  $('message').textContent='Tracking started. Waiting for GPS position… Move outdoors for a clearer signal.';
+  watchId=navigator.geolocation.watchPosition(onPosition,err=>{
+   $('gpsHint').textContent='GPS unavailable';
+   $('message').textContent='GPS issue: '+err.message+'. Check iPhone Location Services and Safari website location permission.';
+  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
   timer=setInterval(()=>{elapsed=(Date.now()-startedAt)/1000;render()},500);
  },err=>{$('message').textContent='Could not get GPS: '+err.message+'. Check Safari location permission.';},{enableHighAccuracy:true,timeout:15000});
 }
@@ -76,9 +80,16 @@ function onPosition(p){
  const c=p.coords, now=p.timestamp;
  if(c.accuracy>45){$('gpsHint').textContent='Weak GPS · '+Math.round(c.accuracy)+'m accuracy';return}
  $('gpsHint').textContent='GPS accuracy ±'+Math.round(c.accuracy)+'m';
- const speed=Math.max(0,c.speed||0);
- if(c.speed!==null&&c.speed>=0)topSpeed=Math.max(topSpeed,speed*3.6);
- if(last){const d=hav(last.lat,last.lon,c.latitude,c.longitude),dt=(now-last.time)/1000;if(dt>0&&dt<20&&d<250)metres+=d;}
+ // Prefer the device speed when present; otherwise estimate it from GPS displacement.
+ let speed=(Number.isFinite(c.speed)&&c.speed>=0)?c.speed:null;
+ if(last){
+  const d=hav(last.lat,last.lon,c.latitude,c.longitude),dt=(now-last.time)/1000;
+  if(dt>0.5&&dt<20&&d<250){
+   metres+=d;
+   if(speed===null) speed=d/dt;
+  }
+ }
+ if(speed!==null&&Number.isFinite(speed))topSpeed=Math.max(topSpeed,speed*3.6);
  if(Number.isFinite(c.altitude)){
   if(lastAlt!==null){let drop=lastAlt-c.altitude;if(drop>3&&drop<100)descent+=drop;}
   lastAlt=c.altitude;
